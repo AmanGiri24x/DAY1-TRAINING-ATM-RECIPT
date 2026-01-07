@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATM Receipt</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="receipt-container">
+        <div class="receipt" id="receipt">
+            <div class="receipt-header">
+                <h1>BANK OF AMAN</h1>
+                <p class="branch">MAIN BRANCH</p>
+                <p class="location">Near Ycce, Hingna Road, Wanadongri, Nagpur</p>
+                <p class="atm-no">ATM ID: DL01ATM1234</p>
+            </div>
+            
+            <div class="receipt-details">
+                <div class="receipt-row">
+                    <span>DATE/TIME:</span>
+                    <span id="datetime"></span>
+                </div>
+                <div class="receipt-row">
+                    <span>A/C NO.:</span>
+                    <span id="account-display">XXXXXXXXXXXX</span>
+                </div>
+                <div class="receipt-row">
+                    <span>TRANSACTION:</span>
+                    <span>CASH WITHDRAWAL</span>
+                </div>
+                <div class="receipt-row">
+                    <span>PIN:</span>
+                    <span id="pin-display">XXXX</span>
+                </div>
+                <div class="divider">-----------------------------------</div>
+                <div class="receipt-row">
+                    <span>AVAILABLE BALANCE:</span>
+                    <span>₹<span id="balance">0.00</span></span>
+                </div>
+                <div class="receipt-row">
+                    <span>WITHDRAWN AMOUNT:</span>
+                    <span>₹<span id="withdrawn-amount">0.00</span></span>
+                </div>
+                <div class="divider">-----------------------------------</div>
+                <div class="receipt-row total">
+                    <span>AVAILABLE BALANCE:</span>
+                    <span>₹<span id="new-balance">0.00</span></span>
+                </div>
+                <div class="receipt-message">
+                    <p>Thank you for banking with us!</p>
+                </div>
+            </div>
+            
+            <div class="receipt-footer">
+                <p>For any queries, contact: 9028699882</p>
+                <p>bankofamannagpur.com</p>
+            </div>
+        </div>
+        
+        
+    </div>
+
+    <script>
+        // Function to format date and time
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            const options = { 
+                year: 'numeric', 
+                month: 'short', 
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            };
+            return date.toLocaleString('en-US', options);
+        }
+
+        // Function to format account number (show only last 4 digits)
+        function formatAccountNumber(accountNumber) {
+            if (!accountNumber) return 'XXXXXXXXXXXX';
+            return 'X'.repeat(Math.max(0, accountNumber.length - 4)) + accountNumber.slice(-4);
+        }
+
+        // Function to format currency
+        function formatCurrency(amount) {
+            return parseFloat(amount).toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // Load receipt data and update the receipt
+        document.addEventListener('DOMContentLoaded', () => {
+            const receiptData = JSON.parse(sessionStorage.getItem('receiptData') || '{}');
+            
+            if (!receiptData.accountNumber) {
+                document.body.innerHTML = '<div class="error">No receipt data found. Please go back and try again.</div>';
+                return;
+            }
+
+            // Update receipt with form data
+            document.getElementById('datetime').textContent = formatDateTime(receiptData.datetime);
+            document.getElementById('account-display').textContent = formatAccountNumber(receiptData.accountNumber);
+            
+            // Update PIN (showing only last digit)
+            const pin = receiptData.pin.toString();
+            document.getElementById('pin-display').textContent = '•'.repeat(pin.length - 1) + pin.slice(-1);
+            
+            // Update amounts
+            const currentBalance = parseFloat(receiptData.currentBalance);
+            const amount = parseFloat(receiptData.amount);
+            const newBalance = currentBalance - amount;
+            
+            document.getElementById('balance').textContent = formatCurrency(currentBalance);
+            document.getElementById('withdrawn-amount').textContent = formatCurrency(amount);
+            document.getElementById('new-balance').textContent = formatCurrency(newBalance);
+
+            // Auto-print if needed (optional)
+            // window.print();
+        });
+    </script>
+</body>
+</html>
